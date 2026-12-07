@@ -36,11 +36,7 @@ class FieldAdapters
 
 			$text = '';
 			foreach ($blocks as $block) {
-				foreach (($block['content'] ?? []) as $key => $val) {
-					if (is_string($val) && $key !== 'id') {
-						$text .= FieldAdapters::extractNestedText($val) . ' ';
-					}
-				}
+				$text .= FieldAdapters::extractContentText($block['content'] ?? []);
 			}
 			return trim($text);
 		});
@@ -54,11 +50,7 @@ class FieldAdapters
 			foreach ($layouts as $layout) {
 				foreach ($layout['columns'] ?? [] as $col) {
 					foreach ($col['blocks'] ?? [] as $block) {
-						foreach (($block['content'] ?? []) as $key => $val) {
-							if (is_string($val) && $key !== 'id') {
-								$text .= FieldAdapters::extractNestedText($val) . ' ';
-							}
-						}
+						$text .= FieldAdapters::extractContentText($block['content'] ?? []);
 					}
 				}
 			}
@@ -74,14 +66,7 @@ class FieldAdapters
 			}
 			if (!is_array($rows)) return $v;
 
-			$text = '';
-			foreach ($rows as $row) {
-				if (!is_array($row)) continue;
-				foreach ($row as $val) {
-					if (is_string($val)) $text .= FieldAdapters::extractNestedText($val) . ' ';
-				}
-			}
-			return trim($text);
+			return trim(FieldAdapters::extractContentText($rows));
 		});
 
 		// Object — YAML: flat key/value map
@@ -93,11 +78,7 @@ class FieldAdapters
 			}
 			if (!is_array($data)) return $v;
 
-			$text = '';
-			foreach ($data as $val) {
-				if (is_string($val)) $text .= FieldAdapters::extractNestedText($val) . ' ';
-			}
-			return trim($text);
+			return trim(FieldAdapters::extractContentText($data));
 		});
 
 		// Tiptap — ProseMirror JSON
@@ -106,6 +87,21 @@ class FieldAdapters
 			if (!is_array($doc)) return $v;
 			return FieldAdapters::extractTiptapText($doc);
 		});
+	}
+
+	/**
+	 * Collect the text of decoded content, nested arrays included.
+	 */
+	public static function extractContentText(array $content): string
+	{
+		$text = '';
+		foreach ($content as $key => $val) {
+			if ($key === 'id') continue;
+			if (is_string($val) && \Kirby\Uuid\Uuid::is($val)) continue;
+			if (is_string($val)) $text .= static::extractNestedText($val) . ' ';
+			if (is_array($val)) $text .= static::extractContentText($val);
+		}
+		return $text;
 	}
 
 	public static function extractTiptapText(array $node): string

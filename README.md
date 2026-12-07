@@ -12,14 +12,16 @@ Extends the Panel's Languages view with a translation overview: a completion per
 composer require medienbaecker/kirby-translation-progress
 ```
 
+Version 6 requires Kirby 6. For Kirby 5, use version 1.x: `composer require medienbaecker/kirby-translation-progress:^1.0`.
+
 ### Manual
 
-Download and extract to `site/plugins/kirby-translation-progress`.
+Download and extract to `site/plugins/kirby-translation-progress`. For Kirby 5, download the [1.2.1 release](https://github.com/medienbaecker/kirby-translation-progress/releases/tag/1.2.1) instead.
 
 ## Requirements
 
-- Kirby 5+
-- PHP 8.2+
+- Kirby 6
+- PHP 8.3+
 - Multi-language setup
 
 ## How it works
@@ -36,7 +38,7 @@ The plugin uses a length heuristic: identical values shorter than `minValueLengt
 
 ### Field types
 
-The plugin reads the blueprint to find translatable fields. Fields with `translate: false` are excluded, and so are non-text types (`files`, `pages`, `users`, `link`, `color`, `date`, `time`) that don't contain translatable content.
+The plugin reads the blueprint to find translatable fields. Fields with `translate: false` are excluded, and so are non-text types (`filepicker`, `pagepicker`, `userpicker`, `link`, `color`, `date`, `time`) that don't contain translatable content.
 
 For complex fields, the plugin extracts text before comparing:
 
@@ -62,7 +64,7 @@ The `translations` array from your language files is also compared, shown as a s
 'medienbaecker.translation-progress' => [
     'minValueLength'    => 50,
     'languageVariables' => true,
-    'ignoreFieldTypes'  => ['files', 'pages', 'users', 'link', 'color', 'date', 'time'],
+    'ignoreFieldTypes'  => ['filepicker', 'pagepicker', 'userpicker', 'link', 'color', 'date', 'time'],
     'ignoreVariable'    => null,
     'ignoreField'       => null,
     'ignorePage'        => null,

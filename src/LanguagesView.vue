@@ -97,7 +97,7 @@ export default {
 		statsReports() {
 			return this.translationLanguages.map((lang) => {
 				const t = this.translationTotals[lang.code] || {};
-				const pct = t.total ? Math.round((t.translated / t.total) * 100) : 0;
+				const pct = t.total ? Math.floor((t.translated / t.total) * 100) : 0;
 				const modified = this.translationLastModified[lang.code];
 
 				let info = modified

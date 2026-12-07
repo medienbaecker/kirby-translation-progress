@@ -10,9 +10,9 @@ Kirby::plugin('medienbaecker/translation-progress', [
 		'minValueLength'    => 50,
 		'adapters'         => [],
 		'ignoreFieldTypes' => [
-			'files',
-			'pages',
-			'users',
+			'filepicker',
+			'pagepicker',
+			'userpicker',
 			'link',
 			'color',
 			'date',

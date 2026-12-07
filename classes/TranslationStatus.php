@@ -169,7 +169,7 @@ class TranslationStatus
 						: self::expandFields($path, [$value], $info['subfields'], $ignoreTypes, false);
 					array_push($units, ...$nested);
 				} else {
-					$units[] = ['type' => $info['type'], 'path' => $path, 'defaultVal' => (string)$value];
+					$units[] = ['type' => $info['type'], 'path' => $path, 'defaultVal' => self::toStoredString($value)];
 				}
 			}
 		}
@@ -196,7 +196,19 @@ class TranslationStatus
 			$current = $current[$path[$i]];
 		}
 
-		return is_string($current) ? $current : '';
+		return self::toStoredString($current);
+	}
+
+	/**
+	 * Convert a decoded sub-field value to its stored string.
+	 */
+	protected static function toStoredString(mixed $value): string
+	{
+		if (is_array($value)) {
+			return \Kirby\Data\Data::encode($value, 'yaml');
+		}
+
+		return is_scalar($value) ? (string)$value : '';
 	}
 
 	/**
@@ -355,32 +367,34 @@ class TranslationStatus
 				);
 			}
 
-			$variablesNode = [
-				'id'    => '_variables',
-				'title' => t('translation-progress.variables', 'Language Variables'),
-				'icon'  => 'translate',
-				'link'  => 'languages/' . $defaultLang,
-				'langs' => [],
-			];
-
-			foreach ($secondaryLangs as $langCode) {
-				$langTranslations = $kirby->language($langCode)->translations();
-				$total = count($defaultTranslations);
-				$translated = 0;
-				foreach ($defaultTranslations as $key => $defaultValue) {
-					$langValue = $langTranslations[$key] ?? '';
-					if ($langValue !== '' && $langValue !== $defaultValue) {
-						$translated++;
-					}
-				}
-				$variablesNode['langs'][$langCode] = [
-					'status'     => self::determineStatus($translated, $total),
-					'translated' => $translated,
-					'total'      => $total,
+			if ($defaultTranslations !== []) {
+				$variablesNode = [
+					'id'    => '_variables',
+					'title' => t('translation-progress.variables', 'Language Variables'),
+					'icon'  => 'translate',
+					'link'  => 'languages/' . $defaultLang,
+					'langs' => [],
 				];
-			}
 
-			array_unshift($tree, $variablesNode);
+				foreach ($secondaryLangs as $langCode) {
+					$langTranslations = $kirby->language($langCode)->translations();
+					$total = count($defaultTranslations);
+					$translated = 0;
+					foreach ($defaultTranslations as $key => $defaultValue) {
+						$langValue = $langTranslations[$key] ?? '';
+						if ($langValue !== '' && $langValue !== $defaultValue) {
+							$translated++;
+						}
+					}
+					$variablesNode['langs'][$langCode] = [
+						'status'     => self::determineStatus($translated, $total),
+						'translated' => $translated,
+						'total'      => $total,
+					];
+				}
+
+				array_unshift($tree, $variablesNode);
+			}
 		}
 
 		// Totals (page tree only, excluding variables node)

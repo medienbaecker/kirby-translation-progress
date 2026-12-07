@@ -68,12 +68,9 @@ export default {
 	},
 	emits: ["hover-lang"],
 	data() {
-		const stored = this.loadStoredIds();
-		const ids = stored !== null
-			? this.nodes.filter((n) => stored.includes(n.id)).map((n) => n.id)
-			: this.nodes.map((n) => n.id);
+		const closed = this.loadClosedIds();
 		return {
-			openIds: new Set(ids),
+			openIds: new Set(this.nodes.map((n) => n.id).filter((id) => !closed.includes(id))),
 		};
 	},
 	methods: {
@@ -108,27 +105,19 @@ export default {
 				this.openIds.add(id);
 			}
 			this.openIds = new Set(this.openIds);
-			this.saveStoredIds();
+			this.saveClosedId(id);
 		},
-		loadStoredIds() {
+		loadClosedIds() {
 			try {
-				const raw = localStorage.getItem("translation-tree-open");
-				return raw ? JSON.parse(raw) : null;
+				return JSON.parse(localStorage.getItem("translation-tree-closed")) ?? [];
 			} catch {
-				return null;
+				return [];
 			}
 		},
-		saveStoredIds() {
-			const all = this.loadStoredIds() || [];
-			for (const node of this.nodes) {
-				const index = all.indexOf(node.id);
-				if (this.openIds.has(node.id) && index === -1) {
-					all.push(node.id);
-				} else if (!this.openIds.has(node.id) && index !== -1) {
-					all.splice(index, 1);
-				}
-			}
-			localStorage.setItem("translation-tree-open", JSON.stringify(all));
+		saveClosedId(id) {
+			const closed = this.loadClosedIds().filter((closedId) => closedId !== id);
+			if (!this.openIds.has(id)) closed.push(id);
+			localStorage.setItem("translation-tree-closed", JSON.stringify(closed));
 		},
 		percentLink(node, langCode) {
 			if (node.id === "_variables") return "/languages/" + langCode;
@@ -138,7 +127,7 @@ export default {
 		percentage(node, langCode) {
 			const info = node.langs?.[langCode];
 			if (!info || !info.total) return 0;
-			return Math.round((info.translated / info.total) * 100);
+			return Math.floor((info.translated / info.total) * 100);
 		},
 		langStatus(node, langCode) {
 			return node.langs?.[langCode]?.status ?? "missing";
